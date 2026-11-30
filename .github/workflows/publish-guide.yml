@@ -1,0 +1,37 @@
+name: Publish guide
+
+# The site at bastion.tunas.dev lives in attunehq/www (`bastion.tunas.dev/`) and
+# deploys on Vercel. Its build fetches docs/user-guide from this repository's
+# main, so a guide change here needs a rebuild there to publish. This workflow
+# POSTs the site's Vercel deploy hook when the guide changes on main; Vercel
+# then rebuilds the site with the new guide. The hook URL is the repository
+# secret VERCEL_DEPLOY_HOOK_URL (Vercel project settings, Git, Deploy Hooks).
+#
+# The guide/site contract (frontmatter and relative links) is checked on pull
+# requests by tests/user_guide_integrity.rs.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/user-guide/**"
+      - ".github/workflows/publish-guide.yml"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  publish:
+    name: Publish guide
+    runs-on: ubuntu-latest
+    steps:
+      - name: Trigger the site rebuild
+        env:
+          DEPLOY_HOOK: ${{ secrets.VERCEL_DEPLOY_HOOK_URL }}
+        run: |
+          set -euo pipefail
+          if [ -z "$DEPLOY_HOOK" ]; then
+            echo "::error::The VERCEL_DEPLOY_HOOK_URL secret is not set, so the guide cannot publish."
+            exit 1
+          fi
+          curl -fsS -X POST "$DEPLOY_HOOK"

@@ -54,7 +54,7 @@ fixed `main`.
 
 ### 3. Dependencies
 
-Cover all four sources, then land them as one consolidated PR. Give an upgrade its
+Cover all three sources, then land them as one consolidated PR. Give an upgrade its
 own PR when it needs more than mechanical code changes, so it can be reverted
 alone.
 
@@ -66,12 +66,6 @@ alone.
   `Cargo.toml`, then `cargo update` for the lockfile. Fix the code for breaking
   API changes. Keep the comments in `Cargo.toml` true: several record why a crate
   or feature set was chosen (pure Rust, no system libraries, musl-friendly).
-- **Site (`site/`).** Upgrade to the latest majors (`npx npm-check-updates -u`),
-  `npm install`, then `npm update` for the lockfile (the counterpart of
-  `cargo update`: without it, transitive packages stay pinned until Dependabot
-  touches them), then `npm audit fix`. The site gate runs `npm ci`, which fails on peer
-  conflicts, so hold back a package whose latest release conflicts with a peer and
-  say so in the PR.
 - **GitHub Actions.** Bump pinned versions and move floating tags to the newest
   major.
 
@@ -79,8 +73,7 @@ Close each Dependabot PR the consolidated PR supersedes, with a comment naming i
 `cargo audit` and `npm audit` must come out clean; an advisory with no fixed
 release goes in the PR description and the run report.
 
-Verify before opening the PR: `just check`, the site's `npm ci`, `npm run build`,
-and `npm run check`, plus `cargo audit`. A dependency change that could affect the
+Verify before opening the PR: `just check` and `cargo audit`. A dependency change that could affect the
 release targets (a new system library, a raised minimum glibc or macOS, a crate
 whose MSRV exceeds stable) needs the release matrix in mind: say in the PR which
 targets were reasoned about.
@@ -136,7 +129,7 @@ stable tag.
 
 **When.** Only for binary-affecting changes since the last stable tag: `src/`,
 `Cargo.toml`, `Cargo.lock`, `build.rs`, `action.yml`, `scripts/`, or `skills/`.
-Docs, site, and CI-only changes never trigger a release.
+Docs and CI-only changes never trigger a release.
 
 - **Security, same day.** A RUSTSEC advisory fixed on `main` since the last stable
   tag, in a crate compiled into the release binary (`cargo tree -e normal

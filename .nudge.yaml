@@ -38,9 +38,6 @@ rules:
       # --- Rust sources (no vendored .rs exist, so the broad glob is safe) ---
       - { hook: PreToolUse, tool: Write, file: "**/*.rs", content: &dash [{ kind: Regex, pattern: '[\x{2012}\x{2013}\x{2014}\x{2015}\x{2212}]' }] }
       - { hook: PreToolUse, tool: Edit,  file: "**/*.rs", new_content: *dash }
-      # --- Marketing site components ---
-      - { hook: PreToolUse, tool: Write, file: "**/*.astro", content: *dash }
-      - { hook: PreToolUse, tool: Edit,  file: "**/*.astro", new_content: *dash }
       # --- Top-level project prose. A bare "*.md" cannot be used: the `glob`
       # crate's `*` crosses `/` in matches_path, so without a literal prefix it
       # would match every .md in the tree (including vendored skills). Enumerate
@@ -58,9 +55,6 @@ rules:
       # --- Guides and developer docs (first-party; vendored skills live under .agents and are excluded) ---
       - { hook: PreToolUse, tool: Write, file: "docs/**/*.md", content: *dash }
       - { hook: PreToolUse, tool: Edit,  file: "docs/**/*.md", new_content: *dash }
-      # --- Site top-level docs (README, DESIGN) ---
-      - { hook: PreToolUse, tool: Write, file: "site/*.md", content: *dash }
-      - { hook: PreToolUse, tool: Edit,  file: "site/*.md", new_content: *dash }
       # --- The reviewer registry (root-level; both spellings are honored) ---
       - { hook: PreToolUse, tool: Write, file: ".bastion.yaml", content: *dash }
       - { hook: PreToolUse, tool: Edit,  file: ".bastion.yaml", new_content: *dash }

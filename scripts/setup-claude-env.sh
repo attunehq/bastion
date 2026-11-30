@@ -58,11 +58,5 @@ log "Warming the build (best-effort)"
 cargo build --all-targets --locked || cargo build --all-targets \
   || warn "cargo build did not finish; crates are fetched and the session can build in-session"
 
-# Optional: the Astro marketing site under site/ (Node 20 is pre-installed).
-if [ -f site/package.json ] && command -v npm >/dev/null 2>&1; then
-  log "Installing site/ dependencies (optional)"
-  ( cd site && npm install ) || warn "site/ npm install failed; the Rust crate is unaffected"
-fi
-
 log "bastion environment ready"
 exit 0
