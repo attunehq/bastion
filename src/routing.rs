@@ -358,13 +358,12 @@ mod tests {
         }
 
         // A change that cannot violate the invariant must not pay for the
-        // reviewer: docs, the site, and src modules off the live-decision path.
+        // reviewer: docs and src modules off the live-decision path.
         for excluded in [
             "src/cli.rs",
             "src/render.rs",
             "src/github/mod.rs",
             "docs/user-guide/concepts.md",
-            "site/src/components/Hero.astro",
             "README.md",
         ] {
             let names = matched_names(&router, excluded);

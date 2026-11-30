@@ -212,10 +212,10 @@ second copy to drift against.
 - Follow the repo-local Rust skills (under `.agents/skills/`, mirrored to
   `.claude/skills/`): parse-don't-validate at boundaries, newtypes over
   stringly-typed data, and the clippy lint groups in `Cargo.toml`.
-- Keep user-facing prose (the marketing site, the guides, the README) free of
-  AI-register slop: state mechanisms, not the product's character. Follow the
-  `stop-slop` skill (under `.claude/skills/stop-slop/`, mirrored to
-  `.agents/skills/`), which catches the structural tells. This write-time pass
+- Keep user-facing prose (the guides, the README) free of AI-register slop:
+  state mechanisms, not the product's character. Follow the `stop-slop` skill
+  (under `.claude/skills/stop-slop/`, mirrored to `.agents/skills/`), which
+  catches the structural tells. This write-time pass
   is the only enforcement layer; the registry's review-time prose gate was
   retired to fit the review token budget.
 - Use plain ASCII quotes in docs, comments, and generated text. No em dashes or

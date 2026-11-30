@@ -1,11 +1,14 @@
 //! Structural invariants of the user guide under `docs/user-guide`.
 //!
-//! The guide is single-sourced: the site build (site/src/content.config.ts)
-//! routes and sorts chapters by their frontmatter and rewrites relative `.md`
-//! links to `/guide/*` routes (links that leave the guide become GitHub URLs).
-//! A change that reads fine on GitHub can therefore 404 or vanish on the
-//! published site. These checks are deterministic (no agent, no network), so
-//! they run in `cargo test` instead of costing a review pass:
+//! The guide is single-sourced: the site at bastion.tunas.dev (built from
+//! attunehq/www, `bastion.tunas.dev/src/content.config.ts`) fetches this
+//! directory from `main`, routes and sorts chapters by their frontmatter, and
+//! rewrites relative `.md` links to `/guide/*` routes (links that leave the
+//! guide become GitHub URLs). A change that reads fine on GitHub can therefore
+//! 404 or vanish on the published site, and the site's build does not run on
+//! this repository's pull requests, so these checks are the guard. They are
+//! deterministic (no agent, no network), so they run in `cargo test` instead of
+//! costing a review pass:
 //!
 //! - every chapter carries `title` (string), `summary` (string), and `order`
 //!   (number) frontmatter, or the site build drops it;
