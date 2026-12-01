@@ -431,11 +431,10 @@ on the check runs it just created) and closes the PR comment with a short note
 linking here; once a dedicated app is configured the note disappears. Because the
 report reads GitHub's response, the workflow does not pass a flag.
 
-For a complete, working example (the action plus per-author backend credentials,
-the dedicated-app mint, and fork-PR safety), see Bastion's own
-[`.github/workflows/bastion.yml`](https://github.com/attunehq/bastion/blob/main/.github/workflows/bastion.yml).
-It wires up the per-author auth recipe in [Authentication & billing](#authentication--billing)
-below, on the Codex backend.
+For a complete workflow, combine [the workflow](#the-workflow) above with the
+dedicated-app mint from this section, the per-author auth recipe in
+[Authentication & billing](#authentication--billing), and the same-repository
+guard in [Fork-PR safety](#fork-pr-safety).
 
 Configure branch protection on your default branch to require this job (and to
 require review of the reviewer-policy paths; see [Governance](./governance.md)).
@@ -679,17 +678,6 @@ a dynamic value into the prompt itself you template the registry or have the pro
 read the variable. Standing up the environment is a deploy concern; Bastion's job
 starts once it exists. (See
 [Authoring reviewers](./authoring-reviewers.md#env) for the reviewer side.)
-
-## Self-hosting note
-
-Bastion dogfoods the adapter through
-[`.github/workflows/bastion.yml`](https://github.com/attunehq/bastion/blob/main/.github/workflows/bastion.yml),
-which consumes the GitHub Action from the PR's own checkout (`uses: ./`) so
-action changes take effect in the same PR. The engine stays out of the PR's
-reach: with no release ref to pin, the action installs the latest published
-`bastion` release rather than a binary built from the PR's own sources, so a
-change can never edit the engine that judges it. That workflow is a concrete
-instance of everything this chapter describes.
 
 ---
 

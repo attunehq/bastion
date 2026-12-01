@@ -180,11 +180,9 @@ second copy to drift against.
   break *those* is a real risk to weigh and call out. This repo's *own* CI is not
   one of those surfaces: users run `bastion`, not our workflows, and they do not copy
   `.github/workflows/*` verbatim (the docs show an illustrative example, but each
-  team writes its own). So a change that might wedge Bastion's *own* self-review gate
-  (for example `.github/workflows/bastion.yml`, which dogfoods the adapter) is only a
-  minor inconvenience: the maintainer can admin-merge past a stuck gate. Do not
-  contort a design to avoid self-wedging our CI, and do not add break-glass machinery
-  for it. In practice, changes to our GitHub Actions workflows are nearly always safe
+  team writes its own). So a change that might break our own CI is only a minor
+  inconvenience, fixed by the next pull request. Do not contort a design to avoid
+  breaking our CI, and do not add break-glass machinery for it. In practice, changes to our GitHub Actions workflows are nearly always safe
   to make boldly; reserve the caution for changes to the binary and its surfaces.
 - Keep the local surface and the GitHub adapter as mirror images for the
   repository's reviewers: the same reviewers, verdicts, and findings, presented
@@ -229,7 +227,6 @@ one, push a `vX.Y.Z` tag; a `-rc.N` suffix ships as a prerelease. Do not bump th
 `Cargo.toml` version: `0.0.0` is a deliberate placeholder, and the released binary's
 `--version` comes from the tag. A stable release also auto-advances the floating
 major tag (`v1`) that GitHub Action consumers pin; never push a bare major tag by
-hand. There is no self-review pin to bump; the `.github/workflows/bastion.yml`
-gate always runs the latest published release. The full runbook (the
+hand. The full runbook (the
 seal-secret-per-release flow, the build matrix, version derivation) is in
 `CONTRIBUTING.md`.
