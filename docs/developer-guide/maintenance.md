@@ -70,8 +70,8 @@ alone.
   major.
 
 Close each Dependabot PR the consolidated PR supersedes, with a comment naming it.
-`cargo audit` and `npm audit` must come out clean; an advisory with no fixed
-release goes in the PR description and the run report.
+`cargo audit` must come out clean; an advisory with no fixed release goes in the
+PR description and the run report.
 
 Verify before opening the PR: `just check` and `cargo audit`. A dependency change that could affect the
 release targets (a new system library, a raised minimum glibc or macOS, a crate
