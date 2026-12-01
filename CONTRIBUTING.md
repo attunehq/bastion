@@ -88,12 +88,6 @@ To cut a release:
    tags do not move it. Never push a bare major tag by hand; the workflow's
    trigger patterns only match full `vX.Y.Z` tags, so the floating tag itself
    can never cut a release.
-5. Bastion's own review gate adopts the new engine automatically; there is no version
-   pin to bump. The [`bastion.yml`](.github/workflows/bastion.yml) workflow consumes
-   the GitHub Action from the PR's checkout (`uses: ./`), which installs the *latest*
-   published release rather than building from each PR's sources, so the engine that
-   judges a PR is never the engine the PR edits, yet it tracks releases without a
-   manual pin.
 
 Run the workflow via `workflow_dispatch` with `dry_run: true` to build and package
 the whole matrix without creating a release. A tag with a pre-release suffix
