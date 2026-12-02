@@ -33,8 +33,7 @@ Work in order. A later step never blocks an earlier one's merge.
 Fetch `origin` and branch from `origin/main` for each change
 (`jssblck/maint-YYYY-MM-DD`, or a descriptive name for an issue fix). If the
 working tree is dirty from an earlier run, look at what is there before discarding
-it. Run `bastion update` so the local binary matches the release CI runs (the seal
-secret is per release; see `AGENTS.md`).
+it. Run `bastion update` so step 5 reviews with the newest release.
 
 ### 2. Main is green
 
@@ -101,15 +100,17 @@ or what information would unblock it. Declining a request is a maintainer decisi
 
 ### 5. Review and merge
 
-Every PR the run opens follows the local Bastion loop in `AGENTS.md`: review
-against `origin/main`, attest the green run, push `refs/notes/bastion`. A
-changeset that triggers no reviewers produces an empty, unsealed run, so there is
-nothing to attest; skip the attest and push for it, since CI's gate costs nothing
-on the same changeset. Every reviewer in `.bastion.yaml` pins `backend: muse`,
-billed to the repository's key in CI; where the `muse` CLI is not installed, a
+This repository has no CI review gate (the self-review workflow was removed in
+#279), so the local Bastion loop in `AGENTS.md` is the only place its reviewers
+run. For every PR the run opens, run `bastion review --base origin/main`. A
+changeset that triggers no reviewers produces an empty run: nothing more to do.
+When reviewers trigger, iterate until the run is green. There is nothing to
+attest or push, since no CI job reads `refs/notes/bastion`. Every reviewer in
+`.bastion.yaml` pins `backend: muse`; where the `muse` CLI is not installed, a
 triggered reviewer blocks locally with "failed to spawn 'muse'". That is a missing
-backend, not a verdict: skip the local loop and let CI's gate run the review, which
-still spends the tokens once. Squash-merge once the required checks are green on the
+backend, not a verdict, and no other job will run the review: say in the PR
+description which reviewers triggered and that they did not run, and merge on the
+required checks. Squash-merge once the required checks are green on the
 final head; there is no merge queue, so a break between two PRs that were each
 green alone shows up as a red `main`, which step 2 of the next run catches.
 Dependabot PRs that are not superseded merge the same way when green.

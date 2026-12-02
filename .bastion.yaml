@@ -11,10 +11,8 @@
 # `include:` array merges further registry files, and a reviewer's `prompt` can be
 # a `{file: path.md}` reference; this registry is small enough to stay in one
 # file with inline prompts. This is the live registry Bastion uses to review its
-# own changes in the local loop (`bastion review`). Every
-# reviewer runs on the Codex backend, billed to the maintainer's ChatGPT
-# subscription; see the authentication notes in
-# docs/developer-guide/github-adapter.md. Adapt it to your repository.
+# own changes in the local loop (`bastion review`). Every reviewer runs on the
+# Muse Code backend (see `defaults` below). Adapt it to your repository.
 #
 # The registry stays small on purpose. An LLM reviewer runs on every matched
 # changeset forever, so under a subscription token budget a reviewer earns its
