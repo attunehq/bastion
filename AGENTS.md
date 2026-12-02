@@ -123,21 +123,13 @@ bastion update --check
 ```
 
 When a branch's changeset triggers reviewers, close the review loop locally
-before pushing: run `bastion review --base main`, and once it is green, run
-`bastion attest` and push the note alongside the branch
-(`git push origin refs/notes/bastion`). The CI gate then verifies and replays
-the attested run instead of re-executing the reviewers, so the review tokens
-are spent once. Three mechanics matter: CI re-derives the merge base from the
-PR's base branch and refuses a note sealed against a stale one, so before the
-run you attest, fetch and get the branch up to date with `origin/main`, and
-review against `origin/main` rather than a local `main` that can lag it;
-attestation binds to HEAD's committed tree, so attest after the final commit;
-and the seal secret is per-release while CI runs the latest published release,
-so keep the local binary current with `bastion update` or CI cannot verify the
-seal and falls back to a fresh run. A rebase does not make the re-review
-expensive: the carry digest binds the changeset rather than the merge-base
-commit, so after syncing, reviewers whose trigger-scoped diff is unchanged
-carry their pass forward and only the affected ones re-execute.
+before pushing: run `bastion review --base origin/main` until it is green. This
+repository has no CI review gate, so the local loop is the only place its
+reviewers run, and there is nothing to attest or push. Review against
+`origin/main` rather than a local `main` that can lag it. A rebase does not make
+the re-review expensive: the carry digest binds the changeset rather than the
+merge-base commit, so after syncing, reviewers whose trigger-scoped diff is
+unchanged carry their pass forward and only the affected ones re-execute.
 
 Targeted checks when relevant:
 
@@ -157,8 +149,6 @@ Targeted checks when relevant:
   gitignored. Never commit them and never upload them to a host outside GitHub.
 - Upload PR images with the `github-image-upload` skill (`gh image`), which produces
   `github.com/user-attachments` URLs that stay private for private repos.
-- `bastion attest` requires a clean tree; files in `scratch/` do not dirty it, so
-  proof does not cost you an extra paid review.
 
 ## Architecture map
 
