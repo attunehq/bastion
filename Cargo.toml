@@ -43,7 +43,7 @@ self-replace = "1"
 # development build to reinstall.
 semver = "1"
 serde = { version = "1.0.229", features = ["derive"] }
-serde_json = "1.0.154"
+serde_json = "1.0.157"
 serde_yaml_ng = "0.10.0"
 sha2 = "0.11.3"
 # `bastion update` unpacks the `bastion` binary out of the release tarball's
