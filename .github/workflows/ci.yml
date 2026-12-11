@@ -48,9 +48,16 @@ jobs:
         # ever altered behavior, it would surface here as a failing check we would
         # then reconcile, which is the signal we want. Pin a version only if
         # nudge's check semantics ever need to be frozen for reproducibility.
+        # The latest tag is resolved through an authenticated `gh` call and passed
+        # in: the installer's own lookup hits the GitHub API anonymously, and the
+        # shared-runner rate limit for that turns this check red with a 403.
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          curl -sSfL https://raw.githubusercontent.com/attunehq/nudge/main/scripts/install.sh | bash
+          version="$(gh release view --repo attunehq/nudge --json tagName --jq .tagName)"
+          curl -sSfL https://raw.githubusercontent.com/attunehq/nudge/main/scripts/install.sh \
+            | bash -s -- --version "$version"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - name: Validate rule configuration
         run: nudge validate
