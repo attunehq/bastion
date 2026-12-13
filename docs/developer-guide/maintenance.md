@@ -61,9 +61,12 @@ alone.
   new release reaches CI on its own; the work is fixing what it newly warns about.
   Adopt a new edition once it is stable (`cargo fix --edition`, then fix the rest
   by hand).
-- **Cargo.** `cargo upgrade --incompatible` (from `cargo-edit`) for majors in
-  `Cargo.toml`, then `cargo update` for the lockfile. Fix the code for breaking
-  API changes. Keep the comments in `Cargo.toml` true: several record why a crate
+- **Cargo.** `cargo upgrade --incompatible --compatible ignore` (from
+  `cargo-edit`) for majors in `Cargo.toml`, then `cargo update` for the lockfile.
+  Without `--compatible ignore` the command also raises every compatible
+  requirement's floor to the newest release, which changes nothing the lockfile
+  does not already pick up; raise a floor by hand only to exclude a yanked or
+  advisory-affected version. Fix the code for breaking API changes. Keep the comments in `Cargo.toml` true: several record why a crate
   or feature set was chosen (pure Rust, no system libraries, musl-friendly).
 - **GitHub Actions.** Bump pinned versions and move floating tags to the newest
   major.
