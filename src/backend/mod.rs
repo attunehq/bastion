@@ -598,34 +598,40 @@ pub(super) fn stitch_transcript(prior: Option<&str>, current: String) -> String 
 
 /// Extract a schema-conforming, internally-consistent [`Verdict`] from `message`.
 ///
-/// Tries the last fenced code block, then the entire message, parsing each as
-/// YAML (a superset of JSON, so JSON verdicts parse too). A verdict that parses
-/// but is inconsistent (e.g. a `block` with no blocking finding) is rejected so
-/// the caller fails closed rather than trusting a malformed gate decision. Shared
-/// by the fenced-YAML backends (Codex, Pi, Muse Code) so they read an agent's final message
+/// The authoritative verdict is the last fenced code block that names a `verdict`
+/// key, or the whole message when no fenced block does. It is parsed as YAML (a
+/// superset of JSON, so JSON verdicts parse too). Shared by the fenced-YAML
+/// backends (Codex, Pi, Muse Code) so they read an agent's final message
 /// identically.
+///
+/// Both failure modes return `None`, so the caller reprompts and ultimately fails
+/// closed: an authoritative block that does not parse, and one that parses but is
+/// inconsistent (e.g. a `block` with no blocking finding). Neither falls back to an
+/// earlier block, which would launder a broken or self-contradictory final verdict
+/// into an earlier example's pass.
 pub(super) fn extract_verdict(message: &str) -> Option<Verdict> {
-    for candidate in verdict_candidates(message) {
-        // The first candidate that parses structurally as a `Verdict` is the
-        // agent's authoritative verdict: the schema asks for it as the final fenced
-        // block, and candidates are tried final-block-first. Commit to it. If it is
-        // internally consistent, accept it; otherwise reject (fail closed) rather
-        // than scanning earlier blocks for a consistent-looking one, which would
-        // launder a self-contradictory final verdict into an earlier example's pass.
-        if let Ok(verdict) = serde_yaml_ng::from_str::<Verdict>(&candidate) {
-            return verdict.is_consistent().then_some(verdict);
-        }
-    }
-    None
+    let candidate = fenced_blocks(message)
+        .into_iter()
+        .rev()
+        .find(|block| names_verdict_key(block))
+        .unwrap_or_else(|| message.to_string());
+    let verdict = crate::yaml::from_str::<Verdict>(&candidate).ok()?;
+    verdict.is_consistent().then_some(verdict)
 }
 
-/// Candidate verdict texts to attempt parsing, most-specific first: each fenced
-/// code block (last to first), then the whole message.
-fn verdict_candidates(message: &str) -> Vec<String> {
-    let mut candidates: Vec<String> = fenced_blocks(message);
-    candidates.reverse();
-    candidates.push(message.to_string());
-    candidates
+/// Whether `block` has a line keyed `verdict`, in YAML (`verdict: pass`) or JSON
+/// (`{"verdict": "pass"`) form: the mark of an attempted verdict rather than some
+/// other code block.
+fn names_verdict_key(block: &str) -> bool {
+    block.lines().any(|line| {
+        let line = line
+            .trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '{' | ',' | '"' | '\''));
+        line.strip_prefix("verdict").is_some_and(|rest| {
+            rest.trim_start_matches(['"', '\''])
+                .trim_start()
+                .starts_with(':')
+        })
+    })
 }
 
 /// Extract the contents of every fenced code block in `message`, in source
@@ -845,6 +851,47 @@ summary: the real, but inconsistent, final verdict
 findings: []
 ```";
         assert!(extract_verdict(message).is_none());
+    }
+
+    #[test]
+    fn extract_verdict_does_not_fall_back_past_an_unparseable_final_verdict() {
+        // A final verdict block that does not parse (a tag on a string, or an
+        // unquoted colon) must fail closed, not fall back to an earlier `pass`.
+        for broken in [
+            "verdict: block\nsummary: s\nfindings:\n  - kind: blocking\n    path: a.rs\n    line_start: 1\n    line_end: 1\n    detail: !note scope it\n",
+            "verdict: block\nsummary: Note: unscoped query\n",
+        ] {
+            let message = format!(
+                "```yaml\nverdict: pass\nsummary: an earlier draft\nfindings: []\n```\n```yaml\n{broken}```"
+            );
+            assert!(extract_verdict(&message).is_none(), "{broken}");
+        }
+    }
+
+    #[test]
+    fn extract_verdict_skips_trailing_blocks_that_are_not_verdicts() {
+        let message = "\
+```yaml
+verdict: pass
+summary: chosen
+```
+```rust
+fn main() {}
+```";
+        assert_eq!(
+            extract_verdict(message).expect("finds the verdict").summary,
+            "chosen"
+        );
+    }
+
+    #[test]
+    fn extract_verdict_reads_a_fenced_json_verdict() {
+        let message =
+            "```json\n{\"verdict\": \"pass\", \"summary\": \"json\", \"findings\": []}\n```";
+        assert_eq!(
+            extract_verdict(message).expect("parses json").summary,
+            "json"
+        );
     }
 
     fn reviewer(backend: reviewer::Backend) -> Reviewer {

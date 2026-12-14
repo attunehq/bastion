@@ -910,9 +910,9 @@ mod tests {
         let mut rev = reviewer();
         // Pi's `provider/id` form: the provider rides inside the model string and is
         // forwarded verbatim (Bastion does not parse or split it).
-        rev.model = Some(serde_yaml_ng::from_str("openai-codex/gpt-5.5").unwrap());
+        rev.model = Some(crate::yaml::from_str("openai-codex/gpt-5.5").unwrap());
         // A Pi-specific level: forwarded as-is, no remapping.
-        rev.effort = Some(serde_yaml_ng::from_str("xhigh").unwrap());
+        rev.effort = Some(crate::yaml::from_str("xhigh").unwrap());
         let (_, specs) = review_with(&rev, [ok_output(stream("s-1", &[message], None))]).await;
         let args = args_of(&specs[0]);
         let m = args
@@ -933,8 +933,8 @@ mod tests {
         // them too: a recovery turn runs with the same model and thinking level as
         // the first pass, alongside `--session`.
         let mut rev = reviewer();
-        rev.model = Some(serde_yaml_ng::from_str("openai-codex/gpt-5.5").unwrap());
-        rev.effort = Some(serde_yaml_ng::from_str("xhigh").unwrap());
+        rev.model = Some(crate::yaml::from_str("openai-codex/gpt-5.5").unwrap());
+        rev.effort = Some(crate::yaml::from_str("xhigh").unwrap());
         let bad = ok_output(stream("s-r", &["no verdict yet"], None));
         let good = ok_output(stream(
             "s-r",

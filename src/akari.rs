@@ -139,7 +139,7 @@ fn load_settings(dir: &Path) -> Option<RawSettings> {
             return None;
         }
     };
-    match serde_yaml_ng::from_str::<RawSettings>(&text) {
+    match crate::yaml::from_str::<RawSettings>(&text) {
         Ok(raw) => Some(raw),
         Err(err) => {
             tracing::warn!(

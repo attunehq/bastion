@@ -370,7 +370,7 @@ mod tests {
                 .split_once("\n---\n")
                 .unwrap_or_else(|| panic!("{} must close its YAML front matter", skill.slug));
             let front_matter: SkillFrontMatter =
-                serde_yaml_ng::from_str(yaml).unwrap_or_else(|error| {
+                crate::yaml::from_str(yaml).unwrap_or_else(|error| {
                     panic!("{} has invalid YAML front matter: {error}", skill.slug)
                 });
             assert_eq!(

@@ -58,6 +58,26 @@ a broken or looping run fails fast instead of multiplying cost; see [Bounding a
 run's spend](#bounding-a-runs-spend). Conservative defaults apply even with no
 `limits:` block, and like `attestations:`, only the root registry file may set it.
 
+The file is YAML 1.2, so only `true` and `false` (in any case) are booleans:
+`yes`, `no`, `on`, and `off` are plain strings, and a boolean field such as
+`attestations:` rejects them. A key repeated within one mapping is a load error,
+as is a file holding more than one YAML document or an application tag such as
+`!include`. Anchors, aliases, and merge keys work, so reviewers can share a block
+of fields:
+
+```yaml
+reviewers:
+  - &rust-gate
+    name: single-responsibility
+    trigger: [src/**/*.rs]
+    mode: gate
+    backend: codex
+    prompt: {file: reviewers/single-responsibility.md}
+  - <<: *rust-gate          # every field above, then these override
+    name: error-handling
+    prompt: {file: reviewers/error-handling.md}
+```
+
 Reviewer **names must be unique** across the merged registry (the root file plus
 everything it includes); a duplicate name is a load error that names both files. A
 name also has to work as a directory name in the run store, so a name that

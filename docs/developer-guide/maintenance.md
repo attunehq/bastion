@@ -194,7 +194,9 @@ Escalate when the change:
   existing design are routine.
 - **Changes behavior users would notice through a dependency.** Swapping the TLS,
   YAML, or HTTP stack, a parser whose accepted input changes, dropping a release
-  target, adding a mandatory system library, or raising the minimum OS.
+  target, adding a mandatory system library, or raising the minimum OS. For YAML,
+  the `dialect` tests in `src/yaml.rs` are the detector: a `serde-saphyr` upgrade
+  that fails them changes what registries and verdicts Bastion accepts.
 - **Adds or drops a product capability** beyond what an issue asked for, changes
   the governance model, or conflicts with [the core design](./design.md).
 - **Declines a request**, or would close an issue as won't-fix.

@@ -203,7 +203,7 @@ impl Config {
     /// registry cannot be read, or the merged set fails validation.
     pub fn from_yaml(yaml: &str, dir: &Path) -> Result<Self> {
         let raw: RawFile =
-            serde_yaml_ng::from_str(yaml).wrap_err("reviewer registry is not valid YAML")?;
+            crate::yaml::from_str(yaml).wrap_err("reviewer registry is not valid YAML")?;
         let mut loader = Loader::new();
         let mut config = Config::default();
         loader.merge_file(raw, dir, "the reviewer registry", true, &mut config)?;
@@ -816,7 +816,7 @@ impl Loader {
 fn read_registry(path: &Path) -> Result<RawFile> {
     let yaml = std::fs::read_to_string(path)
         .wrap_err_with(|| format!("reading reviewer registry at {}", path.display()))?;
-    serde_yaml_ng::from_str(&yaml)
+    crate::yaml::from_source_str(&yaml, &path.display().to_string())
         .wrap_err_with(|| format!("parsing reviewer registry at {}", path.display()))
 }
 

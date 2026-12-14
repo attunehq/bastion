@@ -68,6 +68,7 @@ pub mod timefmt;
 pub mod update;
 pub mod verdict;
 pub mod version;
+pub mod yaml;
 
 /// Install error reporting and tracing, then parse and dispatch the CLI.
 ///

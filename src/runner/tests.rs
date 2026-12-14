@@ -115,8 +115,8 @@ fn agent_reviewer(name: &str, paths: &[&str]) -> Reviewer {
         kind: rev::AgentTriggerKind::Agent,
         prompt: "Run only when the change affects this concern.".into(),
         backend: rev::Backend::Codex,
-        model: Some(serde_yaml_ng::from_str("gpt-5.6-luna").unwrap()),
-        effort: Some(serde_yaml_ng::from_str("high").unwrap()),
+        model: Some(crate::yaml::from_str("gpt-5.6-luna").unwrap()),
+        effort: Some(crate::yaml::from_str("high").unwrap()),
         timeout: None,
         paths: paths.iter().map(|path| (*path).to_string()).collect(),
     });

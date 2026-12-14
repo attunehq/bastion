@@ -751,9 +751,9 @@ mod tests {
     #[tokio::test]
     async fn explicit_model_and_effort_override_the_house_default() {
         let mut rev = reviewer();
-        rev.model = Some(serde_yaml_ng::from_str("claude-sonnet-4-6").unwrap());
+        rev.model = Some(crate::yaml::from_str("claude-sonnet-4-6").unwrap());
         // A Claude-specific level: the opaque value is forwarded verbatim.
-        rev.effort = Some(serde_yaml_ng::from_str("xhigh").unwrap());
+        rev.effort = Some(crate::yaml::from_str("xhigh").unwrap());
         let args = first_turn_args(&rev).await;
         let m = args.iter().position(|a| a == "--model").expect("--model");
         assert_eq!(args[m + 1], "claude-sonnet-4-6");
