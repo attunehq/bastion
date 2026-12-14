@@ -309,7 +309,7 @@ pub struct AgentTrigger {
     /// A wall-clock timeout for the routing decision.
     #[serde(
         default,
-        with = "humantime_opt",
+        with = "human_duration_opt",
         skip_serializing_if = "Option::is_none"
     )]
     pub timeout: Option<Duration>,
@@ -362,7 +362,7 @@ pub struct Reviewer<P = String> {
     /// Per-reviewer wall-clock timeout.
     #[serde(
         default,
-        with = "humantime_opt",
+        with = "human_duration_opt",
         skip_serializing_if = "Option::is_none"
     )]
     pub timeout: Option<Duration>,
@@ -437,8 +437,9 @@ impl<P> Reviewer<P> {
     }
 }
 
-/// Serde helper for an optional [`Duration`] written in human form (`15m`, `90s`).
-mod humantime_opt {
+/// Serde helper for an optional [`Duration`] written in human form (`15m`, `90s`);
+/// the syntax is [`crate::timefmt::parse_duration`]'s.
+mod human_duration_opt {
     use std::time::Duration;
 
     use serde::{Deserialize, Deserializer, Serializer, de::Error};
@@ -448,9 +449,7 @@ mod humantime_opt {
         serializer: S,
     ) -> Result<S::Ok, S::Error> {
         match value {
-            Some(duration) => {
-                serializer.serialize_str(&humantime::format_duration(*duration).to_string())
-            }
+            Some(duration) => serializer.serialize_str(&crate::timefmt::format_duration(*duration)),
             None => serializer.serialize_none(),
         }
     }
@@ -460,7 +459,7 @@ mod humantime_opt {
     ) -> Result<Option<Duration>, D::Error> {
         let raw = Option::<String>::deserialize(deserializer)?;
         match raw {
-            Some(text) => humantime::parse_duration(&text)
+            Some(text) => crate::timefmt::parse_duration(&text)
                 .map(Some)
                 .map_err(D::Error::custom),
             None => Ok(None),

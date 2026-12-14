@@ -36,6 +36,8 @@
 //!   consuming repo so its agents learn how to use Bastion.
 //! - [`update`]: `bastion update`, the native self-updater that swaps the running
 //!   binary for the latest GitHub release, plus the passive out-of-date nag.
+//! - [`timefmt`]: the human duration syntax (reviewer `timeout`, `--older-than`)
+//!   and the RFC 3339 attestation timestamp.
 //! - [`cli`] / [`commands`]: the argument surface and command handlers.
 
 #![warn(missing_docs)]
@@ -62,6 +64,7 @@ pub mod seal;
 pub mod skills;
 pub mod store;
 pub mod text;
+pub mod timefmt;
 pub mod update;
 pub mod verdict;
 pub mod version;
