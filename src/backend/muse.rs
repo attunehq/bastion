@@ -661,9 +661,9 @@ mod tests {
     #[tokio::test]
     async fn pins_model_and_forwards_effort_verbatim() {
         let mut rev = reviewer();
-        rev.model = Some(serde_yaml_ng::from_str("muse-spark-1.2").unwrap());
+        rev.model = Some(crate::yaml::from_str("muse-spark-1.2").unwrap());
         // A Muse-specific level: forwarded as-is, no remapping.
-        rev.effort = Some(serde_yaml_ng::from_str("ultra").unwrap());
+        rev.effort = Some(crate::yaml::from_str("ultra").unwrap());
         let (_, specs) = review_with(&rev, [ok_output(stream("s-1", PASS))]).await;
         let args = args_of(&specs[0]);
         let m = args

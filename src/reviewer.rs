@@ -479,7 +479,7 @@ trigger: [src/**/*.ts]
 mode: gate
 prompt: Check single responsibility.
 ";
-        let reviewer: Reviewer = serde_yaml_ng::from_str(yaml).expect("valid reviewer");
+        let reviewer: Reviewer = crate::yaml::from_str(yaml).expect("valid reviewer");
         assert_eq!(reviewer.name, "file-responsibility");
         assert_eq!(reviewer.trigger.paths(), ["src/**/*.ts"]);
         assert_eq!(reviewer.mode, Mode::Gate);
@@ -504,7 +504,7 @@ trigger:
 mode: gate
 prompt: Check single responsibility.
 ";
-        let reviewer: Reviewer = serde_yaml_ng::from_str(yaml).expect("valid reviewer");
+        let reviewer: Reviewer = crate::yaml::from_str(yaml).expect("valid reviewer");
         let agent = reviewer.trigger.agent().expect("agent trigger");
         assert_eq!(agent.kind, AgentTriggerKind::Agent);
         assert_eq!(agent.backend, Backend::Codex);
@@ -538,7 +538,7 @@ inputs:
   preview_url: http://localhost:3000
 prompt: Run the e2e checkout flow.
 ";
-        let reviewer: Reviewer = serde_yaml_ng::from_str(yaml).expect("valid reviewer");
+        let reviewer: Reviewer = crate::yaml::from_str(yaml).expect("valid reviewer");
         assert_eq!(reviewer.backend, Backend::ClaudeCode);
         assert_eq!(reviewer.timeout, Some(Duration::from_secs(15 * 60)));
         assert!(reviewer.is_containerized());
@@ -562,7 +562,7 @@ model: gpt-5
 effort: medium
 prompt: Check it.
 ";
-        let reviewer: Reviewer = serde_yaml_ng::from_str(yaml).expect("valid reviewer");
+        let reviewer: Reviewer = crate::yaml::from_str(yaml).expect("valid reviewer");
         assert_eq!(reviewer.model.as_ref().map(ModelId::as_str), Some("gpt-5"));
         assert_eq!(reviewer.effort.as_ref().map(Effort::as_str), Some("medium"));
     }
@@ -575,7 +575,7 @@ trigger: [src/**]
 mode: gate
 prompt: p
 ";
-        let reviewer: Reviewer = serde_yaml_ng::from_str(yaml).expect("valid reviewer");
+        let reviewer: Reviewer = crate::yaml::from_str(yaml).expect("valid reviewer");
         assert!(reviewer.model.is_none());
         assert!(reviewer.effort.is_none());
     }
@@ -591,20 +591,20 @@ prompt: p
         // Like a model id, an effort level is forwarded verbatim: a backend-specific
         // value (Claude's `xhigh`) parses and round-trips unchanged, no enum to fence
         // it in.
-        let effort: Effort = serde_yaml_ng::from_str("xhigh").unwrap();
+        let effort: Effort = crate::yaml::from_str("xhigh").unwrap();
         assert_eq!(effort.as_str(), "xhigh");
-        assert_eq!(serde_yaml_ng::to_string(&effort).unwrap().trim(), "xhigh");
+        assert_eq!(serde_json::to_string(&effort).unwrap(), "\"xhigh\"");
     }
 
     #[test]
     fn mode_and_backend_round_trip_through_their_wire_form() {
         assert_eq!(
-            serde_yaml_ng::from_str::<Mode>("advisor").unwrap(),
+            crate::yaml::from_str::<Mode>("advisor").unwrap(),
             Mode::Advisor
         );
         assert_eq!(Mode::Gate.as_str(), "gate");
         assert_eq!(
-            serde_yaml_ng::from_str::<Backend>("claude-code").unwrap(),
+            crate::yaml::from_str::<Backend>("claude-code").unwrap(),
             Backend::ClaudeCode
         );
         assert_eq!(Backend::Pi.as_str(), "pi");
@@ -615,10 +615,10 @@ prompt: p
 
     #[test]
     fn a_prompt_parses_as_inline_text_or_a_file_reference() {
-        let inline: PromptSource = serde_yaml_ng::from_str("Check it.").unwrap();
+        let inline: PromptSource = crate::yaml::from_str("Check it.").unwrap();
         assert_eq!(inline, PromptSource::Inline("Check it.".to_string()));
 
-        let file: PromptSource = serde_yaml_ng::from_str("{file: reviewers/check.md}").unwrap();
+        let file: PromptSource = crate::yaml::from_str("{file: reviewers/check.md}").unwrap();
         assert_eq!(
             file,
             PromptSource::File(PromptFile {
@@ -631,7 +631,7 @@ prompt: p
     fn a_prompt_mapping_with_a_stray_key_is_rejected() {
         // `deny_unknown_fields` on the file form: a typoed sibling key must not
         // be silently swallowed by the untagged match.
-        let err = serde_yaml_ng::from_str::<PromptSource>("{file: p.md, fil: q.md}").unwrap_err();
+        let err = crate::yaml::from_str::<PromptSource>("{file: p.md, fil: q.md}").unwrap_err();
         assert!(
             err.to_string()
                 .contains("an inline prompt string or a `{file: <path>}` mapping"),
@@ -648,7 +648,7 @@ mode: gate
 prompt:
   file: reviewers/from-file.md
 ";
-        let reviewer: Reviewer<PromptSource> = serde_yaml_ng::from_str(yaml).unwrap();
+        let reviewer: Reviewer<PromptSource> = crate::yaml::from_str(yaml).unwrap();
         assert_eq!(
             reviewer.prompt,
             PromptSource::File(PromptFile {
@@ -668,7 +668,7 @@ model: gpt-5
 effort: low
 prompt: original
 ";
-        let raw: Reviewer<PromptSource> = serde_yaml_ng::from_str(yaml).unwrap();
+        let raw: Reviewer<PromptSource> = crate::yaml::from_str(yaml).unwrap();
         let mapped: Reviewer = raw
             .map_prompt(|_| Ok::<_, std::convert::Infallible>("resolved".to_string()))
             .unwrap();
@@ -686,7 +686,7 @@ trigger: [src/**]
 mode: gate
 prompt: p
 ";
-        let reviewer: Reviewer = serde_yaml_ng::from_str(yaml).expect("valid reviewer");
+        let reviewer: Reviewer = crate::yaml::from_str(yaml).expect("valid reviewer");
         assert!(reviewer.attestation.is_none());
     }
 
@@ -699,7 +699,7 @@ mode: gate
 attestation: never
 prompt: p
 ";
-        let reviewer: Reviewer = serde_yaml_ng::from_str(yaml).expect("valid reviewer");
+        let reviewer: Reviewer = crate::yaml::from_str(yaml).expect("valid reviewer");
         assert_eq!(reviewer.attestation, Some(AttestationPolicy::Never));
         assert_eq!(
             reviewer.attestation.map(AttestationPolicy::as_str),

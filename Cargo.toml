@@ -43,7 +43,9 @@ self-replace = "1"
 semver = "1"
 serde = { version = "1.0.230", features = ["derive"] }
 serde_json = "1.0.157"
-serde_yaml_ng = "0.10.0"
+# The YAML parser behind `src/yaml.rs`: pure safe Rust. Bastion only reads YAML,
+# so the serializer feature stays off.
+serde-saphyr = { version = "3.1.0", default-features = false, features = ["deserialize"] }
 sha2 = "0.11.3"
 # `bastion update` unpacks the `bastion` binary out of the release tarball's
 # `bastion-<target>/` directory. Pure Rust, so it adds no system dependency.

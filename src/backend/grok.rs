@@ -598,8 +598,8 @@ mod tests {
     #[tokio::test]
     async fn explicit_model_and_effort_are_forwarded_verbatim() {
         let mut rev = reviewer();
-        rev.model = Some(serde_yaml_ng::from_str("grok-4.6").unwrap());
-        rev.effort = Some(serde_yaml_ng::from_str("xhigh").unwrap());
+        rev.model = Some(crate::yaml::from_str("grok-4.6").unwrap());
+        rev.effort = Some(crate::yaml::from_str("xhigh").unwrap());
         rev.env
             .insert("PREVIEW_URL".into(), "http://localhost:3000".into());
         let (outcome, runner) = review_with(vec![ok(&pass_envelope())], &rev).await;

@@ -86,7 +86,7 @@ mod tests {
         // An empty `limits:` block, or one that sets only a single field, must leave
         // the rest at their defaults rather than zeroing them (which would disable
         // the safety net or deadlock the fan-out).
-        let only_total: SpawnLimits = serde_yaml_ng::from_str("max_total_spawns: 5").unwrap();
+        let only_total: SpawnLimits = crate::yaml::from_str("max_total_spawns: 5").unwrap();
         assert_eq!(only_total.max_total_spawns, 5);
         assert_eq!(
             only_total.max_concurrent,
@@ -97,7 +97,7 @@ mod tests {
             SpawnLimits::default().max_consecutive_failures
         );
 
-        let empty: SpawnLimits = serde_yaml_ng::from_str("{}").unwrap();
+        let empty: SpawnLimits = crate::yaml::from_str("{}").unwrap();
         assert_eq!(empty, SpawnLimits::default());
     }
 
@@ -105,6 +105,6 @@ mod tests {
     fn an_unknown_limit_key_is_rejected() {
         // A typo in a cap name must fail loudly rather than silently leaving the
         // intended cap at its default.
-        assert!(serde_yaml_ng::from_str::<SpawnLimits>("max_spawns: 5").is_err());
+        assert!(crate::yaml::from_str::<SpawnLimits>("max_spawns: 5").is_err());
     }
 }

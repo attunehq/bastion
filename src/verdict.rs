@@ -248,7 +248,7 @@ findings:
     line_end: 91
     detail: scope this query by tenant_id
 "#;
-        let verdict: Verdict = serde_yaml_ng::from_str(yaml).expect("valid verdict");
+        let verdict: Verdict = crate::yaml::from_str(yaml).expect("valid verdict");
         assert!(verdict.decision.is_block());
         assert_eq!(verdict.findings.len(), 1);
         assert_eq!(verdict.findings[0].kind, FindingKind::Blocking);

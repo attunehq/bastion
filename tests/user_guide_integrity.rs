@@ -98,7 +98,7 @@ fn load_chapters(guide_dir: &Path) -> Vec<Chapter> {
             .unwrap_or_else(|e| panic!("reading {}: {e}", path.display()))
             .replace("\r\n", "\n");
         let (yaml, body) = split_frontmatter(&name, &content);
-        let frontmatter: Frontmatter = serde_yaml_ng::from_str(&yaml).unwrap_or_else(|e| {
+        let frontmatter: Frontmatter = bastion::yaml::from_str(&yaml).unwrap_or_else(|e| {
             panic!("{name}: frontmatter must carry title (string), summary (string), and order (number): {e}")
         });
         chapters.push(Chapter {

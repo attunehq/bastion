@@ -1029,9 +1029,9 @@ mod tests {
     async fn pins_model_and_forwards_effort_verbatim() {
         let message = "```yaml\nverdict: pass\nsummary: ok\nfindings: []\n```";
         let mut rev = reviewer();
-        rev.model = Some(serde_yaml_ng::from_str("gpt-5").unwrap());
+        rev.model = Some(crate::yaml::from_str("gpt-5").unwrap());
         // A Codex-specific level: forwarded as-is, no remapping.
-        rev.effort = Some(serde_yaml_ng::from_str("minimal").unwrap());
+        rev.effort = Some(crate::yaml::from_str("minimal").unwrap());
         let (_, specs) = review_with(&rev, [ok_output(stream(&[message], None))]).await;
         let args = args_of(&specs[0]);
         let m = args
