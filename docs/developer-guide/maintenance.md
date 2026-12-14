@@ -147,7 +147,9 @@ user-visible capability (a command, flag, config key, or action input); otherwis
 a patch. A major bump means a breaking change, which was escalated before it
 merged, so the run never cuts a major.
 
-**Procedure.** `main` must be green (step 2) first. Then:
+**Procedure.** `main` must be green (step 2) first. Release tags are annotated
+(`git tag -m <tag> <tag> <commit>`); the maintainer's machine signs tags, and a
+bare `git tag <tag>` fails there with "no tag message?". Then:
 
 1. Tag the release candidate `vX.Y.Z-rc.N` on `origin/main` and push the tag. Wait
    for the `Release` workflow to succeed. A prerelease does not move the floating
