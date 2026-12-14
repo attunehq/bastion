@@ -187,7 +187,10 @@ pub fn attest(
         tempfile::NamedTempFile::new().wrap_err("creating a temporary key file")?;
     let signing_key = resolve_signing_key(root, key, &temp_pubkey_file)?;
 
-    let attested_at = humantime::format_rfc3339_seconds(std::time::SystemTime::now()).to_string();
+    let now = std::time::SystemTime::now()
+        .duration_since(std::time::UNIX_EPOCH)
+        .wrap_err("reading the system clock (it is set before 1970)")?;
+    let attested_at = crate::timefmt::format_rfc3339_seconds(now.as_secs());
     let bundle_events: BTreeMap<String, serde_json::Value> = sealed_events
         .iter()
         .map(|(name, event)| {

@@ -444,6 +444,23 @@ heavy end-to-end checks:
 timeout: 15m
 ```
 
+A duration is one or more `<number><unit>` terms, summed, with optional spaces
+(`1h 30m`, `1h30m`) and decimals (`1.5h`). Units are case-sensitive:
+
+| Unit | Spellings |
+|---|---|
+| milliseconds | `ms`, `msec`, `millis` |
+| seconds | `s`, `sec`, `secs`, `second`, `seconds` |
+| minutes | `m`, `min`, `mins`, `minute`, `minutes` |
+| hours | `h`, `hr`, `hrs`, `hour`, `hours` |
+| days | `d`, `day`, `days` |
+| weeks | `w`, `wk`, `wks`, `week`, `weeks` |
+
+Microseconds (`us`), nanoseconds (`ns`), months (`month`, 30.44 days), and years
+(`y`, 365.25 days) also parse. A bare `M` is an error rather than a guess between
+minutes and months. The same syntax applies to a trigger's `timeout` and to
+`bastion clean --older-than`.
+
 ### `attestation`
 
 Set to `never` to ask for fresh execution every time, on both surfaces: the

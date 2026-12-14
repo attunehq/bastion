@@ -20,7 +20,6 @@ flate2 = "1"
 globset = "0.4.22"
 hex = "0.4.3"
 hmac = "0.13.0"
-humantime = "2.4.0"
 # The GitHub adapter posts the PR comment and per-reviewer check runs over the
 # REST API. reqwest's default TLS is rustls (its `rustls-platform-verifier`
 # checks certs against the OS trust store), which needs no OpenSSL and keeps the

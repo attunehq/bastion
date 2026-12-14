@@ -401,9 +401,9 @@ fn maybe_nag_about_update(command: &Command) {
     crate::update::warn_if_outdated(crate::version::VERSION);
 }
 
-/// clap value parser for human-friendly durations.
+/// clap value parser for human-friendly durations ([`crate::timefmt::parse_duration`]).
 fn parse_duration(raw: &str) -> std::result::Result<Duration, String> {
-    humantime::parse_duration(raw).map_err(|e| e.to_string())
+    crate::timefmt::parse_duration(raw)
 }
 
 #[cfg(test)]

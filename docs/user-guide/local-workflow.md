@@ -331,8 +331,9 @@ bastion clean [--keep N | --older-than <dur>]   # prune saved runs
   surprising and you want to know why. It is raw text (a transcript is already a
   document). Pass either `<reviewer>` (latest run) or `<run> <reviewer>`.
 - **`clean`** prunes old runs. `--keep N` retains the N most recent;
-  `--older-than <dur>` (e.g. `7d`, `12h`) removes runs older than a duration. The
-  two are mutually exclusive.
+  `--older-than <dur>` (e.g. `7d`, `12h`; the syntax is the reviewer
+  [`timeout`](./authoring-reviewers.md#timeout)'s) removes runs older than a
+  duration. The two are mutually exclusive.
 
 ## Where runs live
 
