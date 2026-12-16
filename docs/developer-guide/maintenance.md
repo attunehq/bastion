@@ -138,7 +138,9 @@ Docs and CI-only changes never trigger a release.
 - **Security, same day.** A RUSTSEC advisory fixed on `main` since the last stable
   tag, in a crate compiled into the release binary (`cargo tree -e normal
   --target all -i <crate>` finds it). Check with `cargo audit` against the last
-  tag's lockfile, as in step 2.
+  tag's lockfile, as in step 2. Only vulnerability advisories (the ones
+  `cargo audit` reports as errors) count; informational notices such as
+  "unmaintained", which it lists as allowed warnings, wait for the weekly release.
 - **Everything else, weekly.** Monday's run releases whatever binary-affecting
   change has accumulated.
 
