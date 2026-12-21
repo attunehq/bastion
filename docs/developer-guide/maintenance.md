@@ -211,7 +211,8 @@ Escalate when the change:
 
 ## Running it on a schedule
 
-The maintainer's T3 environment runs this daily at 06:00 Pacific, two hours after
-Dependabot's 04:00 batch, with a prompt that points at this file. The run posts its
-report to one T3 thread and messages the maintainer on Slack (through `tuna`) only
-for escalations.
+The maintainer's T3 environment runs this daily as part of "Daily project
+maintenance", one scheduled task that looks after several projects, each by its own
+runbook. It starts at 05:00 Pacific, an hour after Dependabot's 04:00 batch, with a
+prompt that points at this file. The run posts one report to one T3 thread and
+messages the maintainer on Slack (through `tuna`) only for escalations.
