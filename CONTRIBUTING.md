@@ -80,14 +80,22 @@ To cut a release:
    merged since the previous tag (`--generate-notes`). The release is created as a
    draft (so its notes and assets are complete before it is visible), then flipped
    to published in a final step.
-4. After publishing a stable release, the workflow force-advances the floating
-   major tag (`v1` for a `v1.x.y` release) to the tagged commit. That tag is what
-   GitHub Action consumers pin (`uses: attunehq/bastion@v1`), and the action
-   resolves it to the newest stable release in that major, so both the action
-   code and the engine track the release with no consumer-side bump. Prerelease
-   tags do not move it. Never push a bare major tag by hand; the workflow's
-   trigger patterns only match full `vX.Y.Z` tags, so the floating tag itself
-   can never cut a release.
+4. After the workflow publishes a stable release, move the floating major tag
+   (`v1` for a `v1.x.y` release) to it:
+
+   ```sh
+   git push --force origin 'vX.Y.Z^{commit}:refs/tags/v1'
+   ```
+
+   Only repository admins can make, move, or delete a `v*` tag, so the workflow
+   cannot do this itself: whoever can change these tags decides what code
+   consumers run. That tag is what GitHub Action consumers pin (`uses:
+   attunehq/bastion@v1`), and the action resolves it to the newest stable
+   release in that major, so both the action code and the engine track the
+   release with no consumer-side bump. Wait until the release is published, so
+   the tag never points at one consumers cannot see, and never move it to a
+   prerelease. The workflow's trigger patterns only match full `vX.Y.Z` tags, so
+   the floating tag itself can never cut a release.
 
 Run the workflow via `workflow_dispatch` with `dry_run: true` to build and package
 the whole matrix without creating a release. A tag with a pre-release suffix

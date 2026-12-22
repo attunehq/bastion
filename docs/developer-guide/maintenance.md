@@ -162,13 +162,15 @@ bare `git tag <tag>` fails there with "no tag message?". Then:
    checkout of the tagged commit, `bastion validate`, `bastion skills check`, and a
    `bastion review --base origin/main` over an empty changeset all succeed.
 3. Tag `vX.Y.Z` on the same commit as the candidate (the verified artifacts and
-   the shipped ones come from one source) and push it. Wait for the workflow, then
-   confirm `releases/latest` redirects to the new tag, the floating major tag
-   (`v1`) points at the release commit, the release notes list the PRs since the
-   previous stable tag, and `bastion update` installs it locally.
+   the shipped ones come from one source) and push it. Wait for the workflow to
+   succeed, then move the floating major tag to the release: `git push --force
+   origin 'vX.Y.Z^{commit}:refs/tags/v1'`. Then confirm `releases/latest`
+   redirects to the new tag, the floating major tag (`v1`) points at the release
+   commit, the release notes list the PRs since the previous stable tag, and
+   `bastion update` installs it locally.
 
 Any failure stops the release and goes to the maintainer. Never delete, move, or
-re-push a published tag or edit a published release's assets: a bad candidate is
+re-push a published version tag or edit a published release's assets: a bad candidate is
 superseded by `-rc.N+1`, and a bad stable release by a fix-forward patch release.
 
 ### 7. Report
