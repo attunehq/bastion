@@ -215,8 +215,8 @@ second copy to drift against.
 Bastion ships as a binary on GitHub Releases (never a crates.io publish). To cut
 one, push a `vX.Y.Z` tag; a `-rc.N` suffix ships as a prerelease. Do not bump the
 `Cargo.toml` version: `0.0.0` is a deliberate placeholder, and the released binary's
-`--version` comes from the tag. A stable release also auto-advances the floating
-major tag (`v1`) that GitHub Action consumers pin; never push a bare major tag by
-hand. The full runbook (the
+`--version` comes from the tag. After a stable release is published, move the
+floating major tag (`v1`) that GitHub Action consumers pin; only repository
+admins can push `v*` tags. The full runbook (the
 seal-secret-per-release flow, the build matrix, version derivation) is in
 `CONTRIBUTING.md`.

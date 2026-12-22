@@ -49,8 +49,8 @@ incremental carry), runs `bastion review` with the PR context flags, uploads
 the run, runs `bastion github report`, and only then fails on a blocked review,
 so the PR surfaces land even when the gate blocks.
 
-The release workflow advances a floating major tag (`v1`) on every stable
-release, and the action resolves its own ref to an engine: `@vX.Y.Z` pins that
+A floating major tag (`v1`) moves to every stable release once it is
+published, and the action resolves its own ref to an engine: `@vX.Y.Z` pins that
 exact engine, `@v1` tracks the newest stable release in the major, and a
 `version` input overrides both. The action's inputs and outputs are a
 downstream surface like the CLI's, so a breaking change there is weighed and
