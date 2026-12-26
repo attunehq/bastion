@@ -56,6 +56,9 @@ jobs:
         run: |
           set -euo pipefail
           version="$(gh release view --repo attunehq/nudge --json tagName --jq .tagName)"
+          # A single 5xx from GitHub must not fail this required check. Set in
+          # .curlrc so the installer's own downloads retry too.
+          echo "retry = 5" >> "$HOME/.curlrc"
           curl -sSfL https://raw.githubusercontent.com/attunehq/nudge/main/scripts/install.sh \
             | bash -s -- --version "$version"
           echo "$HOME/.local/bin" >> "$GITHUB_PATH"
