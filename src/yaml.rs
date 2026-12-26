@@ -16,6 +16,10 @@
 //!   as an empty list, map, or string, so a half-written section is not an error.
 //! - `reject_unsupported_tags`: an application tag such as `!include` is an error
 //!   rather than silently dropped.
+//! - `non_finite_float_policy: RejectAlways`: `.inf` and `.nan` are errors, even
+//!   under a key Bastion ignores, unless the field is a plain string.
+//! - `max_nodes`: a document holds at most [`MAX_NODES`] values. The library's own
+//!   default has moved between minor releases, so the limit is set here.
 //!
 //! The library defaults supply the rest: duplicate mapping keys are an error,
 //! merge keys (`<<: *base`) expand, and alias expansion is budgeted.
@@ -23,7 +27,12 @@
 use std::fmt;
 
 use serde::de::DeserializeOwned;
+use serde_saphyr::options::NonFiniteFloatPolicy;
 use serde_saphyr::{RenderOptions, UserMessageFormatter};
+
+/// The most values (scalars, lists, and maps) one document may hold, far above
+/// any real registry or verdict.
+const MAX_NODES: usize = 250_000;
 
 /// A YAML syntax or shape error, rendered for a person to read: the message,
 /// the line and column, and a snippet of the offending source.
@@ -63,6 +72,8 @@ fn parse<T: DeserializeOwned>(text: &str, source: Option<&str>) -> Result<T, Err
         strict_booleans: true,
         null_as_string: true,
         reject_unsupported_tags: true,
+        non_finite_float_policy: NonFiniteFloatPolicy::RejectAlways,
+        budget: serde_saphyr::budget! { max_nodes: MAX_NODES },
     };
     serde_saphyr::from_str_with_options(text, options).map_err(|err| {
         let mut render = RenderOptions::new(&UserMessageFormatter);
@@ -79,7 +90,7 @@ mod dialect {
     use std::collections::BTreeMap;
     use std::path::Path;
 
-    use super::{Error, from_source_str, from_str};
+    use super::{Error, MAX_NODES, from_source_str, from_str};
     use crate::config::Config;
     use crate::reviewer::{PromptFile, PromptSource, Reviewer, Trigger};
     use crate::verdict::{Decision, Verdict};
@@ -225,6 +236,33 @@ mod dialect {
             ));
         }
         assert!(from_str::<Verdict>(&bomb).is_err());
+    }
+
+    #[test]
+    fn document_size_is_bounded() {
+        // Eight nodes surround the list items: the map, three keys, two scalar
+        // values, the list, and its own closing scalar.
+        let verdict = |items: usize| {
+            from_str::<Verdict>(&format!(
+                "verdict: pass\nsummary: ok\nextra: [{}x]\n",
+                "x,".repeat(items)
+            ))
+        };
+        assert!(verdict(MAX_NODES - 8).is_ok());
+        assert!(verdict(MAX_NODES - 7).is_err());
+    }
+
+    #[test]
+    fn non_finite_numbers_are_errors_even_under_ignored_keys() {
+        for v in [".inf", "-.inf", ".nan"] {
+            assert!(
+                from_str::<Verdict>(&format!("verdict: pass\nsummary: ok\nextra: {v}\n")).is_err(),
+                "{v}"
+            );
+        }
+        // A string field takes the same text as text.
+        let v: Verdict = from_str("verdict: pass\nsummary: .inf\n").unwrap();
+        assert_eq!(v.summary, ".inf");
     }
 
     #[test]
