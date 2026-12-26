@@ -273,6 +273,12 @@ parse_args() {
   done
 }
 
+# Fetch a URL, retrying timeouts and the errors curl calls transient, such as a
+# 503. Extra arguments go to curl.
+fetch() {
+  curl -sSfL --retry 3 "$@"
+}
+
 # Get the latest version number from the releases redirect
 get_latest_version() {
   # Resolve the tag from the redirect target of /releases/latest rather than
@@ -283,8 +289,10 @@ get_latest_version() {
   local effective_url
   local version
 
-  if ! effective_url=$(curl -sSfL -o /dev/null -w '%{url_effective}' "$latest_url" 2>&1); then
-    fail "Failed to resolve latest release from $latest_url. Error: $effective_url"
+  # curl's own messages stay on stderr: a warning about a retry that then worked
+  # must not end up in the version.
+  if ! effective_url=$(fetch -o /dev/null -w '%{url_effective}' "$latest_url"); then
+    fail "Failed to resolve latest release from $latest_url"
   fi
 
   # The redirect lands on .../releases/tag/vX.Y.Z; take the segment after /tag/.
@@ -305,7 +313,7 @@ download() {
 
   info "Downloading from $url"
 
-  if ! curl -sSfL "$url" -o "$dest"; then
+  if ! fetch "$url" -o "$dest"; then
     fail "Failed to download from $url"
   fi
 }

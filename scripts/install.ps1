@@ -65,6 +65,29 @@ Examples:
     exit 0
 }
 
+# Run a web request, retrying up to three times when GitHub has a passing problem
+# (HTTP 408, 429, or 5xx) or the connection fails. Windows PowerShell 5.1 has no
+# retry option of its own.
+function Invoke-WithRetry {
+    param([scriptblock]$Request)
+
+    foreach ($delaySeconds in 1, 2, 4) {
+        try {
+            return & $Request
+        }
+        catch {
+            # There is no response, and so no status, when the connection failed.
+            $status = [int]$_.Exception.Response.StatusCode
+            if ($status -ne 0 -and $status -notin 408, 429 -and $status -lt 500) {
+                throw
+            }
+            Start-Sleep -Seconds $delaySeconds
+        }
+    }
+
+    return & $Request
+}
+
 function Get-LatestVersion {
     # Resolve the tag from the redirect target of /releases/latest rather than
     # the JSON API. api.github.com is tightly rate limited for unauthenticated
@@ -73,11 +96,21 @@ function Get-LatestVersion {
     $latestUrl = "$GITHUB_BASE/releases/latest"
 
     try {
-        $response = Invoke-WebRequest -Uri $latestUrl -MaximumRedirection 5 -ErrorAction Stop
-        $finalUrl = $response.BaseResponse.RequestMessage.RequestUri.AbsoluteUri
+        $response = Invoke-WithRetry {
+            Invoke-WebRequest -Uri $latestUrl -MaximumRedirection 5 -UseBasicParsing -ErrorAction Stop
+        }
     }
     catch {
-        Write-Error-Message "Failed to resolve latest release from $latestUrl. Error: $_"
+        Write-Error-Message "Failed to resolve latest release from $latestUrl. Error: $($_.Exception.Message)"
+    }
+
+    # PowerShell 7 and Windows PowerShell 5.1 (the one built into Windows) keep the
+    # final address in different places.
+    $finalUrl = if ($response.BaseResponse.RequestMessage) {
+        $response.BaseResponse.RequestMessage.RequestUri.AbsoluteUri
+    }
+    else {
+        $response.BaseResponse.ResponseUri.AbsoluteUri
     }
 
     # The redirect lands on .../releases/tag/vX.Y.Z; take the segment after /tag/.
@@ -121,20 +154,24 @@ function Install-Binary {
 
     try {
         # Download archive
-        Invoke-WebRequest -Uri $downloadUrl -OutFile $archivePath -ErrorAction Stop
+        Invoke-WithRetry {
+            Invoke-WebRequest -Uri $downloadUrl -OutFile $archivePath -UseBasicParsing -ErrorAction Stop
+        }
     }
     catch {
-        Write-Error-Message "Failed to download from $downloadUrl. Error: $_"
+        Write-Error-Message "Failed to download from $downloadUrl. Error: $($_.Exception.Message)"
     }
 
     Write-Info "Verifying checksum..."
 
     # Download checksums
     try {
-        $checksums = Invoke-RestMethod -Uri $checksumsUrl -ErrorAction Stop
+        $checksums = Invoke-WithRetry {
+            Invoke-RestMethod -Uri $checksumsUrl -UseBasicParsing -ErrorAction Stop
+        }
     }
     catch {
-        Write-Error-Message "Could not download checksums from $checksumsUrl. Error: $_"
+        Write-Error-Message "Could not download checksums from $checksumsUrl. Error: $($_.Exception.Message)"
     }
 
     # Calculate hash
