@@ -200,7 +200,9 @@ Escalate when the change:
   YAML, or HTTP stack, a parser whose accepted input changes, dropping a release
   target, adding a mandatory system library, or raising the minimum OS. For YAML,
   the `dialect` tests in `src/yaml.rs` are the detector: a `serde-saphyr` upgrade
-  that fails them changes what registries and verdicts Bastion accepts.
+  that fails them changes what registries and verdicts Bastion accepts. They
+  catch only what they pin, so also read its changelog for changes to accepted
+  input or default limits, and add a test for any that reaches Bastion.
 - **Adds or drops a product capability** beyond what an issue asked for, changes
   the governance model, or conflicts with [the core design](./design.md).
 - **Declines a request**, or would close an issue as won't-fix.
