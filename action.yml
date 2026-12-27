@@ -129,6 +129,16 @@ runs:
       run: |
         set -euo pipefail
         repo="attunehq/bastion"
+        # Run a release lookup, trying again when it fails, so one bad response
+        # from GitHub does not fail the review.
+        retry() {
+          local delay
+          for delay in 1 2 4; do
+            "$@" && return
+            sleep "$delay"
+          done
+          "$@"
+        }
         want="$INPUT_VERSION"
         if [ -z "$want" ]; then
           if [[ "$ACTION_REF" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$ ]]; then
@@ -137,7 +147,7 @@ runs:
           elif [[ "$ACTION_REF" =~ ^v[0-9]+$ ]]; then
             # A floating major tag: the newest stable release in that major, so
             # `@v1` never silently adopts a release from the next major.
-            want="$(gh release list --repo "$repo" --exclude-drafts --exclude-pre-releases \
+            want="$(retry gh release list --repo "$repo" --exclude-drafts --exclude-pre-releases \
               --limit 100 --json tagName \
               --jq "[.[] | select(.tagName | startswith(\"$ACTION_REF.\"))][0].tagName // empty")"
             if [ -z "$want" ]; then
@@ -154,7 +164,7 @@ runs:
         if [ "$want" = "latest" ]; then
           # Resolve the tag from the /releases/latest redirect rather than the
           # JSON API, which is tightly rate limited for unauthenticated callers.
-          url="$(curl -sSfL -o /dev/null -w '%{url_effective}' "https://github.com/$repo/releases/latest")"
+          url="$(curl -sSfL --retry 3 -o /dev/null -w '%{url_effective}' "https://github.com/$repo/releases/latest")"
           want="${url##*/tag/}"
           if [ -z "$want" ] || [ "$want" = "$url" ]; then
             echo "::error::could not resolve the latest bastion release (redirect landed on $url)"
