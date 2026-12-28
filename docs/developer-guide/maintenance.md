@@ -16,13 +16,16 @@ version of a dependency, and every new major of a GitHub Action as soon as it
 ships, rather than letting upgrades pile up into a migration. A small upgrade
 taken the week it lands is cheaper than five taken together a year later.
 
-Two rules hold over that default:
+Three rules hold over that default:
 
 - **Gates fail closed.** Nothing merges without the repository's required checks
   green on the final head, and nothing is merged around a failing check.
 - **Escalate what cannot be cheaply undone.** The cases are listed under
   [Escalate instead of merging](#escalate-instead-of-merging). Everything else, the
   run decides and merges.
+- **Keep private details out.** This repository is public. The names of the
+  maintainer's machines, paths in their home directory, and Slack IDs never go in
+  files, commits, PRs, issues, or comments.
 
 ## Each run
 
